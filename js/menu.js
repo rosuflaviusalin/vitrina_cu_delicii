@@ -35,6 +35,10 @@ window.SHOP = {
     fridayHalfPrice: true, // vinerea, de la ora 11:00 (ora României), jumătate de preț
     fivePlusOne: false,    // la 5 produse din aceeași familie, cel mai ieftin dintre 6 e gratuit
   },
+  // Închis temporar: până la această dată (ora României) pagina arată mesajul de sărbători și nu primește comenzi.
+  // Din ziua `until` totul revine singur la normal. Textul mesajului e în index.html (data-closed-notice și data-closed-dialog).
+  // Puneți `closed: null` ca să opriți mesajul mai devreme.
+  closed: { until: "2027-01-11" },
   hours: [
     ["Luni – Vineri", "07:00 – 14:30"],
     ["Sâmbătă – Duminică", "Închis"],

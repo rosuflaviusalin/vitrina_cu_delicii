@@ -90,6 +90,33 @@
 
   let halfPrice = isHalfPrice();
 
+  // ---------- Închis temporar ----------
+
+  // Data de azi în Oravița, ca „2026-12-24”, indiferent de fusul orar al telefonului.
+  function shopDate() {
+    const now = new Date();
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Bucharest", year: "numeric", month: "2-digit", day: "2-digit",
+      }).formatToParts(now);
+      const get = (type) => parts.find((x) => x.type === type).value;
+      return `${get("year")}-${get("month")}-${get("day")}`;
+    } catch (_) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+  }
+
+  // Închis de la `from` (opțional) până în ziua dinaintea lui `until`.
+  function isClosed() {
+    const c = SHOP.closed;
+    if (!c || !c.until) return false;
+    const today = shopDate();
+    return (!c.from || today >= c.from) && today < c.until;
+  }
+
+  let closed = isClosed();
+
   // Jumătate de preț, rotunjit la 50 de bani (5,5 lei → 3 lei).
   const unitPrice = (p) => (halfPrice && p.inOffers ? Math.round(p.price) / 2 : p.price);
 
@@ -309,6 +336,12 @@
     const dec = e.target.closest("[data-dec]");
     const remove = e.target.closest("[data-remove]");
 
+    // Cât suntem închiși, „Adaugă” și „+” arată mesajul în loc să pună produse în coș.
+    if (closed && (add || inc)) {
+      showClosed();
+      return;
+    }
+
     if (add) {
       const id = add.dataset.add;
       setQty(id, 1);
@@ -392,6 +425,10 @@
   let backdrop = null;
 
   function openCart() {
+    if (closed) {
+      showClosed();
+      return;
+    }
     renderCart();
     if (nativeDialog) {
       cartDialog.showModal();
@@ -436,6 +473,72 @@
   cartDialog.addEventListener("click", (e) => {
     if (e.target === cartDialog) closeCart();
   });
+
+  // ---------- Mesajul „Închis de sărbători” ----------
+
+  const closedDialog = $("[data-closed-dialog]");
+  const closedNotice = $("[data-closed-notice]");
+  let closedBackdrop = null;
+  let closedOpener = null;
+
+  function showClosed() {
+    if (!closedDialog || closedDialog.hasAttribute("open")) return;
+    closedOpener = document.activeElement;
+    if (nativeDialog) {
+      closedDialog.showModal();
+    } else {
+      closedDialog.setAttribute("open", "");
+      closedDialog.classList.add("is-fallback");
+      closedBackdrop = el("div", { class: "cart-backdrop holiday-backdrop" });
+      closedBackdrop.addEventListener("click", hideClosed);
+      document.body.append(closedBackdrop);
+    }
+    $("[data-close-closed]").focus();
+    document.documentElement.style.overflow = "hidden";
+  }
+
+  function hideClosed() {
+    if (nativeDialog) closedDialog.close();
+    else if (closedDialog.hasAttribute("open")) {
+      closedDialog.removeAttribute("open");
+      if (closedBackdrop) closedBackdrop.remove();
+      onClosedHidden();
+    }
+  }
+
+  function onClosedHidden() {
+    document.documentElement.style.overflow = "";
+    if (closedOpener && closedOpener.focus && closedOpener !== document.body) closedOpener.focus({ preventScroll: true });
+  }
+
+  if (closedDialog) {
+    closedDialog.addEventListener("close", onClosedHidden);
+    $("[data-close-closed]").addEventListener("click", hideClosed);
+    closedDialog.addEventListener("click", (e) => {
+      if (e.target === closedDialog) hideClosed();
+    });
+    if (!nativeDialog) {
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") hideClosed();
+      });
+    }
+  }
+
+  function updateClosed() {
+    if (closedNotice) closedNotice.hidden = !closed;
+    document.documentElement.classList.toggle("is-closed", closed);
+  }
+
+  // Prima vizită din sesiune: mesajul apare singur, o singură dată.
+  function greetIfClosed() {
+    if (!closed) return;
+    const KEY = "vitrina-inchis-vazut";
+    try {
+      if (sessionStorage.getItem(KEY)) return;
+      sessionStorage.setItem(KEY, "1");
+    } catch (_) {}
+    showClosed();
+  }
 
   // ---------- Trimitere pe WhatsApp ----------
 
@@ -503,6 +606,12 @@
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    closed = isClosed();
+    if (closed) {
+      closeCart();
+      showClosed();
+      return;
+    }
     if (cart.size === 0 || !validate()) return;
 
     const data = {
@@ -622,6 +731,11 @@
   // Dacă pagina stă deschisă peste ora 11:00 de vineri (sau peste miezul nopții), schimbăm prețurile.
   function watchClock() {
     setInterval(() => {
+      const nowClosed = isClosed();
+      if (nowClosed !== closed) {
+        closed = nowClosed;
+        updateClosed();
+      }
       const now = isHalfPrice();
       if (now === halfPrice) return;
       halfPrice = now;
@@ -639,9 +753,11 @@
   MENUS.forEach((m) => m.groups.forEach((g) => g.items.forEach((i) => { updateItemControl(i.id); updatePrice(i.id); })));
   updateSummary();
   updateOffers();
+  updateClosed();
   watchClock();
   fillShopInfo();
   watchSections();
+  greetIfClosed();
   // Versiunile anterioare țineau minte numele clientului; îl ștergem.
   try {
     localStorage.removeItem(`${STORAGE_KEY}-client`);

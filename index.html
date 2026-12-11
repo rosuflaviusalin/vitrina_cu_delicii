@@ -48,7 +48,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/vitrina-2.webp 1100w, assets/img/vitrina-2-1350.webp 1350w" imagesizes="(min-width: 900px) 60vw, 100vw">
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#meniu">Sari la meniu</a>
@@ -72,6 +72,19 @@
   </header>
 
   <main id="top">
+    <!-- Mesajul de sărbători: app.js îl afișează doar până la SHOP.closed.until (js/menu.js). -->
+    <section class="closed-notice" data-closed-notice aria-labelledby="closed-title" hidden>
+      <div class="closed-notice__inner">
+        <article class="offer holiday">
+          <span class="holiday__stamp" aria-hidden="true">11.01</span>
+          <p class="offer__kicker">Închis de sărbători</p>
+          <h2 id="closed-title" class="holiday__title">Sărbători fericite!</h2>
+          <p class="holiday__lead">Vitrina cu Delicii este închisă până pe 11 ianuarie. Redeschidem luni, 11 ianuarie, la ora 07:00. Până atunci nu primim comenzi.</p>
+          <p class="holiday__wish">Vă mulțumim că ne-ați fost alături în acest an! Vă dorim un Crăciun binecuvântat, sărbători liniștite alături de cei dragi și un An Nou plin de bucurii.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="hero" aria-labelledby="hero-title">
       <picture class="hero__photo">
         <source srcset="assets/img/vitrina-2.webp 1100w, assets/img/vitrina-2-1350.webp 1350w" sizes="(min-width: 900px) 60vw, 100vw" type="image/webp">
@@ -236,11 +249,24 @@
     </div>
   </dialog>
 
+  <dialog class="holiday-dialog" data-closed-dialog aria-labelledby="closed-dialog-title" aria-describedby="closed-dialog-text">
+    <div class="offer holiday holiday-dialog__card">
+      <span class="holiday__stamp" aria-hidden="true">11.01</span>
+      <p class="offer__kicker">Închis de sărbători</p>
+      <h2 id="closed-dialog-title" class="holiday__title">Sărbători fericite!</h2>
+      <div id="closed-dialog-text" class="holiday__text">
+        <p class="holiday__lead">Vitrina cu Delicii este închisă până pe 11 ianuarie, așa că acum nu putem primi comenzi. Redeschidem luni, 11 ianuarie, la ora 07:00.</p>
+        <p class="holiday__wish">Vă mulțumim că ne-ați fost alături în acest an! Vă dorim un Crăciun binecuvântat, sărbători liniștite alături de cei dragi și un An Nou plin de bucurii.</p>
+      </div>
+      <button type="button" class="button" data-close-closed>Am înțeles</button>
+    </div>
+  </dialog>
+
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <noscript><p class="noscript">Pentru a vedea meniul și a comanda, activați JavaScript. Ne puteți suna și la <a href="tel:+40731306015">0731 306 015</a>.</p></noscript>
 
-  <script src="js/menu.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/menu.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

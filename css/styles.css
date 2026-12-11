@@ -308,6 +308,108 @@ a { color: inherit; }
   }
 }
 
+/* ---------- Închis de sărbători ---------- */
+
+.closed-notice[hidden] { display: none; }
+.closed-notice {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.closed-notice__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px var(--gutter) 24px;
+}
+
+/* Cartonașul de sărbători: rama ofertelor, cu „ninsoare” fină de puncte roz */
+.offer.holiday {
+  padding: 30px 24px 24px;
+  gap: 8px;
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(rgba(184, 40, 95, .13) 1.4px, transparent 1.6px),
+    radial-gradient(rgba(36, 64, 140, .09) 1.2px, transparent 1.4px);
+  background-size: 26px 26px, 38px 38px;
+  background-position: 0 0, 13px 19px;
+}
+.holiday .offer__kicker { margin-top: 0; padding-right: 76px; }
+.holiday__title {
+  padding-right: 64px;
+  font-size: clamp(2.3rem, 9vw, 3.4rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  color: var(--rose);
+}
+.holiday__lead { color: var(--ink); font-weight: 500; font-size: 1.15rem; max-width: 40em; }
+.holiday__wish { max-width: 40em; }
+.holiday__text { display: grid; gap: 8px; }
+
+/* Ștampila cu data redeschiderii */
+.holiday__stamp {
+  position: absolute;
+  top: 22px; right: 16px;
+  width: 70px; height: 70px;
+  border: 2px solid var(--rose);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #fffdf7, inset 0 0 0 4px var(--rose);
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 66px;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+  transform: rotate(-12deg);
+}
+
+@media (min-width: 760px) {
+  .closed-notice__inner { padding-block: 32px 36px; }
+  .offer.holiday { padding: 38px 40px 32px; }
+  .holiday__stamp { top: 30px; right: 32px; width: 84px; height: 84px; line-height: 80px; font-size: 1.4rem; }
+  .holiday .offer__kicker, .holiday__title { padding-right: 100px; }
+}
+
+/* Pop-up-ul cu același mesaj */
+.holiday-dialog {
+  display: none;
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.holiday-dialog[open] { display: block; animation: pop-in .25s ease-out; }
+.holiday-dialog::backdrop { background: rgba(36, 16, 6, .6); }
+.holiday-dialog__card {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.holiday-dialog__card .button { width: 100%; margin-top: 10px; }
+@keyframes pop-in { from { transform: translateY(16px) scale(.97); opacity: 0; } }
+
+/* Telefoane fără <dialog> nativ */
+.holiday-dialog.is-fallback {
+  position: fixed;
+  top: 50%; left: 50%;
+  z-index: 70;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  animation: none;
+}
+.holiday-backdrop { z-index: 65; }
+
+/* Cât suntem închiși, bara „Vezi comanda” nu mai apare */
+.is-closed .cart-bar { display: none; }
+
 /* ---------- Pași ---------- */
 
 .steps {
